@@ -1,0 +1,70 @@
+{
+  "activities": [
+    {
+      "id": "Indoor swim",
+      "date": "2026-12-14",
+      "category": "pool"
+    },
+    {
+      "id": "Clay night",
+      "date": "2026-12-09",
+      "category": "pottery"
+    },
+    {
+      "id": "Practice room",
+      "date": "2026-12-11",
+      "category": "music"
+    },
+    {
+      "id": "Matinee",
+      "date": "2026-12-17",
+      "category": "cinema"
+    }
+  ],
+  "vouchers": [
+    {
+      "id": "Studio coupon",
+      "starts": "2026-12-01",
+      "expires": "2026-12-09",
+      "categories": [
+        "pottery"
+      ]
+    },
+    {
+      "id": "December room",
+      "starts": "2026-12-01",
+      "expires": "2026-12-11",
+      "categories": [
+        "music"
+      ]
+    },
+    {
+      "id": "Week pass",
+      "starts": "2026-12-01",
+      "expires": "2026-12-14",
+      "categories": []
+    },
+    {
+      "id": "Matinee day",
+      "starts": "2026-12-17",
+      "expires": "2026-12-17",
+      "categories": [
+        "cinema"
+      ]
+    },
+    {
+      "id": "Winter flexible",
+      "starts": "2026-12-01",
+      "expires": "2026-12-31",
+      "categories": []
+    },
+    {
+      "id": "Studio late",
+      "starts": "2026-12-10",
+      "expires": "2026-12-12",
+      "categories": [
+        "pottery"
+      ]
+    }
+  ]
+}
