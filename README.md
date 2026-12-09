@@ -19,7 +19,9 @@ Add `--summary` after the input path for a readable terminal report.
 
 List `activities` with unique `id` values, `date`, and `category`. List `vouchers` with unique `id` values, `starts`, `expires`, and allowed `categories`. Dates are `YYYY-MM-DD`. A voucher applies on both its start and expiration date. An empty category list accepts all categories. Use at most 200 activities and 200 vouchers.
 
-Each activity gets up to one voucher and each voucher is single-use. The plan maximizes the number of matched activities. It prefers using vouchers that fit fewer scheduled activities, then ones that expire earlier, then voucher IDs in ordinal order. The planner can reassign prior matches to make room for another valid match. The report lists unused vouchers separately.
+Each activity gets up to one voucher and each voucher is single-use. The plan maximizes the number of matched activities. It considers vouchers that fit fewer activities first, breaking ties by earlier expiration and then by voucher ID. It keeps earlier assignments when the next voucher can cover an unassigned activity. If every eligible activity already has an assignment, it can reassign prior matches to make room. The report lists unused vouchers separately.
+
+Each activity reports the number of eligible vouchers and an allocation status. `ineligible` means none could cover that activity. `allocated-elsewhere` means eligible vouchers were assigned to other activities. `matched` identifies an activity with a voucher.
 
 The example uses synthetic activities and offers.
 

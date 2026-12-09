@@ -50,4 +50,23 @@ assert variant({**sample, "vouchers": []})["matched"] == 0
 bad = {**sample["vouchers"][0], "expires": "2026-11-30"}
 assert "before" in variant({**sample, "vouchers": [bad]}, 2)
 assert "Duplicate" in variant({**sample, "activities": sample["activities"] * 2}, 2)
+stable = variant({
+    "activities": [{"id": name, "date": same_day, "category": name} for name in "ABCD"],
+    "vouchers": [
+        {"id": "Early AB", "starts": same_day, "expires": same_day, "categories": ["A", "B"]},
+        {"id": "Broad", "starts": same_day, "expires": "2026-12-12", "categories": ["A", "B", "C"]},
+    ],
+})
+assert [(row["activity"], row["voucher"], row["eligibleVouchers"], row["status"]) for row in stable["schedule"]] == [
+    ("A", "Early AB", 2, "matched"), ("B", "Broad", 2, "matched"),
+    ("C", None, 1, "allocated-elsewhere"), ("D", None, 0, "ineligible"),
+]
+augment = variant({
+    "activities": [{"id": name, "date": same_day, "category": name} for name in "ABC"],
+    "vouchers": [
+        {"id": name, "starts": same_day, "expires": same_day, "categories": list(categories)}
+        for name, categories in [("01", "AB"), ("02", "AC"), ("03", "AC")]
+    ],
+})
+assert augment["matched"] == 3 and augment["unused"] == []
 print("Sample, edge case and invalid input checks passed.")

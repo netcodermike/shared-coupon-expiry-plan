@@ -23,7 +23,7 @@ try
 }
 catch (Exception error) when (error is IOException or JsonException or FormatException
                                or ArgumentException or InvalidOperationException
-                               or KeyNotFoundException or ArithmeticException)
+                               or KeyNotFoundException or ArithmeticException or UnauthorizedAccessException)
 {
     Console.Error.WriteLine(error.Message);
     return 2;
@@ -84,13 +84,21 @@ static object Analyze(JsonElement input)
     var matches = Enumerable.Repeat(-1, activities.Length).ToArray();
     bool Place(int voucherIndex, bool[] visited)
     {
+        // Keep existing assignments when this voucher can use a free activity.
+        foreach (int activityIndex in vouchers[voucherIndex].Eligible)
+        {
+            if (visited[activityIndex] || matches[activityIndex] >= 0)
+                continue;
+            matches[activityIndex] = voucherIndex;
+            return true;
+        }
         foreach (int activityIndex in vouchers[voucherIndex].Eligible)
         {
             if (visited[activityIndex])
                 continue;
             visited[activityIndex] = true;
             int previous = matches[activityIndex];
-            if (previous >= 0 && !Place(previous, visited))
+            if (!Place(previous, visited))
                 continue;
             matches[activityIndex] = voucherIndex;
             return true;
@@ -104,11 +112,19 @@ static object Analyze(JsonElement input)
         if (!Place(index, new bool[activities.Length]))
             unused.Add(vouchers[index].Id);
     }
+    var eligibleVoucherCounts = new int[activities.Length];
+    foreach (Voucher voucher in vouchers)
+        foreach (int index in voucher.Eligible)
+            eligibleVoucherCounts[index]++;
+
     var schedule = activities.Select((activity, index) =>
     {
         Voucher? choice = matches[index] < 0 ? null : vouchers[matches[index]];
+        int eligibleVouchers = eligibleVoucherCounts[index];
+        string status = choice is not null ? "matched" : eligibleVouchers == 0 ? "ineligible" : "allocated-elsewhere";
         return new { Activity = activity.Id, activity.Date, activity.Category, Voucher = choice?.Id,
-            Expires = choice?.Expires, EligibleActivities = choice?.Eligible.Length };
+            Expires = choice?.Expires, EligibleActivities = choice?.Eligible.Length, EligibleVouchers = eligibleVouchers,
+            Status = status };
     }).ToArray();
     return new { Matched = schedule.Count(row => row.Voucher is not null), Schedule = schedule, Unused = unused };
 }
@@ -128,8 +144,9 @@ static IEnumerable<string> Summary(JsonElement report)
     foreach (JsonElement row in schedule.EnumerateArray())
     {
         string? voucher = row.GetProperty("voucher").GetString();
-        string outcome = voucher is null ? "No eligible voucher assigned" :
-            $"{voucher} | expires {row.GetProperty("expires")}";
+        int eligible = row.GetProperty("eligibleVouchers").GetInt32();
+        string outcome = voucher is not null ? $"{voucher} | expires {row.GetProperty("expires")}"
+            : eligible == 0 ? "No eligible voucher" : $"All {eligible} eligible vouchers used on other activities";
         yield return $"{row.GetProperty("date")} | {row.GetProperty("activity")} | {outcome}";
     }
     string[] unused = report.GetProperty("unused").EnumerateArray().Select(item => item.ToString()).ToArray();
